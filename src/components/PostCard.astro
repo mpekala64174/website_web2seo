@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { categoryName } from '../consts';
+import { categoryColorClass, categoryName } from '../consts';
 import { formatDate, isoDate, postUrl, type Post } from '../lib/blog';
 
 interface Props {
@@ -19,19 +19,36 @@ const url = postUrl(post);
 const { title, description, pubDate, cover, coverAlt, category } = post.data;
 ---
 
+{/*
+  Klasa `cat-*` ustawia `--cat` dla całej karty — belka nad okładką, etykieta
+  kategorii i strzałka biorą kolor stąd, bez powtarzania go w każdym miejscu.
+*/}
 <article
   class:list={[
-    'group relative flex flex-col overflow-hidden rounded-2xl border border-ink-200 bg-white',
-    'shadow-card transition-shadow duration-200 hover:shadow-card-hover',
+    categoryColorClass(category),
+    'group relative flex flex-col overflow-hidden border border-ink-200 bg-white',
+    'transition-shadow duration-200 hover:shadow-card-hover',
     featured && 'sm:flex-row',
   ]}
 >
+  {/* Belka koloru kategorii — jedyny stały akcent, także gdy wpis nie ma okładki. */}
+  <div
+    class:list={['bg-(--cat)', featured ? 'h-1.5 sm:h-auto sm:w-1.5' : 'h-1.5']}
+    aria-hidden="true"
+  >
+  </div>
+
   {
     cover && (
+      // Okładka wypełnia kadr przez pozycjonowanie bezwzględne, nie przez
+      // `h-full`. Astro dokłada obrazkom `height:auto`, a karta wiodąca od
+      // breakpointu `sm` jest rozciągana przez fleksa i nie ma własnej
+      // wysokości — procent nie miałby się wtedy do czego odnieść i pod
+      // zdjęciem zostawała pusta płaszczyzna.
       <div
         class:list={[
-          'overflow-hidden bg-ink-100',
-          featured ? 'sm:w-1/2 sm:shrink-0' : 'aspect-[16/9]',
+          'relative overflow-hidden bg-ink-100',
+          featured ? 'aspect-[16/9] sm:aspect-auto sm:w-1/2 sm:shrink-0' : 'aspect-[16/9]',
         ]}
       >
         <Image
@@ -44,7 +61,7 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
               : '(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 100vw'
           }
           loading={featured ? 'eager' : 'lazy'}
-          class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
     )
@@ -56,7 +73,8 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
         showCategory && (
           <a
             href={`/${category}/`}
-            class="relative z-10 font-semibold text-brand-700 transition-colors hover:text-brand-600"
+            class="relative z-10 bg-(--cat) px-2 py-1 font-bold tracking-wide text-white uppercase
+                   transition-colors hover:bg-(--cat-dark)"
           >
             {categoryName(category)}
           </a>
@@ -67,7 +85,7 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
 
     <Heading
       class:list={[
-        'mt-2 font-bold tracking-tight text-ink-950',
+        'mt-3 font-bold tracking-tight text-ink-950',
         featured ? 'text-xl lg:text-2xl' : 'text-lg',
       ]}
     >
@@ -88,8 +106,8 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
     </p>
 
     <span
-      class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-950
-             transition-colors group-hover:text-brand-700"
+      class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-ink-950
+             transition-colors group-hover:text-(--cat)"
       aria-hidden="true"
     >
       Czytaj dalej

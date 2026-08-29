@@ -17,7 +17,8 @@
     "astro": "astro",
     "icons": "node scripts/generate-icons.mjs",
     "check:urls": "node scripts/check-urls.mjs",
-    "audit": "node scripts/audit-build.mjs"
+    "audit": "node scripts/audit-build.mjs",
+    "covers": "node scripts/generate-covers.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.0",

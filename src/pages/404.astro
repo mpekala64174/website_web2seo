@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import { CATEGORIES } from '../consts';
+import { CATEGORIES, categoryColorClass } from '../consts';
 import { getPosts } from '../lib/blog';
 
 const latest = (await getPosts()).slice(0, 3);
@@ -24,7 +24,7 @@ const latest = (await getPosts()).slice(0, 3);
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <a
         href="/"
-        class="inline-flex items-center rounded-xl bg-ink-950 px-5 py-3 text-sm font-semibold text-white
+        class="inline-flex items-center bg-ink-950 px-5 py-3 text-sm font-semibold text-white
                transition-colors hover:bg-ink-900"
       >
         Strona główna
@@ -33,8 +33,11 @@ const latest = (await getPosts()).slice(0, 3);
         CATEGORIES.map((category) => (
           <a
             href={`/${category.slug}/`}
-            class="inline-flex items-center rounded-xl border border-ink-200 px-5 py-3 text-sm
-                   font-semibold text-ink-700 transition-colors hover:border-ink-400 hover:text-ink-950"
+            class:list={[
+              categoryColorClass(category.slug),
+              'inline-flex items-center border-2 border-(--cat) px-5 py-3 text-sm font-bold',
+              'text-(--cat) transition-colors hover:bg-(--cat) hover:text-white',
+            ]}
           >
             {category.name}
           </a>

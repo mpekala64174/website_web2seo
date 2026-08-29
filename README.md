@@ -61,6 +61,7 @@ Pomocnicze:
 npm run check:urls # czy build odtwarza wszystkie adresy ze starego WordPressa
 npm run audit      # martwe linki, braki w metadanych, obrazki bez alt
 npm run icons      # regeneracja apple-touch-icon.png i og/default.png z favicon.svg
+npm run covers     # okładki wpisów w kolorach kategorii (patrz niżej)
 ```
 
 `npm run build` i tak wywołuje `astro check`, więc błąd typów zatrzyma build.
@@ -86,10 +87,11 @@ public/
   .htaccess          przekierowania, cache, nagłówki bezpieczeństwa
   pliki/             materiały do pobrania linkowane z wpisów
 scripts/
-  migrate-wp.mjs     import treści z WordPressa (jednorazowy, idempotentny)
-  check-urls.mjs     kontrola parytetu adresów
-  audit-build.mjs    audyt gotowego builda
-  generate-icons.mjs ikony i grafika OG
+  migrate-wp.mjs      import treści z WordPressa (jednorazowy, idempotentny)
+  check-urls.mjs      kontrola parytetu adresów
+  audit-build.mjs     audyt gotowego builda
+  generate-icons.mjs  ikony i grafika OG
+  generate-covers.mjs okładki wpisów
 ```
 
 ### Adresy
@@ -142,8 +144,22 @@ W treści `<h1>` należy do layoutu — w MDX zaczynaj od `##`.
 Obrazek z podpisem: `<Figure src={img} alt="…" caption="…" />` (plik importujesz na górze).
 Wideo: `<YouTube id="…" />`.
 
+Okładkę wygenerujesz komendą — nie trzeba jej rysować ręcznie:
+
+```bash
+npm run covers -- moj-wpis     # jeden wpis
+npm run covers                 # wszystkie
+```
+
+Skrypt bierze tytuł i kategorię z frontmattera, składa grafikę 1280×720
+na jednolitym kolorze kategorii i podmienia pola `cover` oraz `coverAlt`.
+Uruchamiaj lokalnie — tekst renderują fonty systemowe, więc na Linuksie w CI
+wynik byłby inny. Pliki wynikowe trafiają do repo.
+
 Nową kategorię dodaje się w `src/consts.ts` (tablica `CATEGORIES`) — pojawi się
-automatycznie w nawigacji, stopce, na stronie głównej i dostanie własną stronę.
+automatycznie w nawigacji, stopce, na stronie głównej, na 404 i dostanie
+własną stronę. Poza `name` i tekstami trzeba podać `color`, a odpowiadającą mu
+klasę `.cat-<slug>` dopisać w `src/styles/global.css`.
 
 ---
 
@@ -168,6 +184,36 @@ node scripts/migrate-wp.mjs --refresh   # wymuś ponowne pobranie z API
 
 ---
 
+## Warstwa wizualna
+
+Dwie zasady, z których wynika reszta:
+
+1. **Kanty proste.** Zero zaokrągleń. W `@theme` wszystkie `--radius-*` są
+   wyzerowane, więc odruchowo napisane `rounded-lg` też zostawi ostry róg.
+2. **Płaski kolor.** Zero gradientów. Hierarchię buduje kontrast i grubość
+   bloku, nie przejście tonalne.
+
+Każda kategoria ma własny kolor i przejmuje nim akcenty w swoim obrębie:
+pełny blok nagłówka na stronie kategorii, belkę nad kartą, etykietę, pasek
+nad wpisem, krawędź spisu treści, markery list i linki w treści.
+
+| Kategoria      | Kolor     | Kontrast z bielą |
+| -------------- | --------- | ---------------- |
+| Copywriting    | `#b91c1c` | 6,47:1           |
+| Link building  | `#047857` | 5,48:1           |
+| Narzędzia SEO  | `#c2410c` | 5,18:1           |
+| Strategia SEO  | `#1d4ed8` | 6,70:1           |
+| Techniczne SEO | `#6d28d9` | 7,10:1           |
+
+Wszystkie przechodzą WCAG AA (próg 4,5:1) z białym tekstem — to warunek
+czytelności pełnych bloków koloru. Dodając kategorię, sprawdź kontrast, zanim
+wybierzesz odcień.
+
+Technicznie kolor jedzie w dół drzewa jako zmienna `--cat`: klasa `.cat-<slug>`
+(w `global.css`) ustawia ją na elemencie nadrzędnym, a komponenty sięgają po nią
+przez `bg-(--cat)`, `text-(--cat)`, `border-(--cat)`. Nazw klas Tailwinda nie da
+się składać w czasie działania, stąd zmienna zamiast utilitki.
+
 ## Znane decyzje
 
 - **Astro 5, nie 7.** Wersja zgodna z założeniami projektu i z repo
@@ -183,3 +229,10 @@ node scripts/migrate-wp.mjs --refresh   # wymuś ponowne pobranie z API
   treści to zwykłe kotwice. Strona działa z wyłączonym JS.
 - **Identyfikatory nagłówków w ASCII** (`#jak-wyglada-przeglad-od-ai`) — tak jak
   generowała je wtyczka ez-toc, żeby stare linki z kotwicą nadal działały.
+- **Okładki wygenerowane, nie przeniesione.** WordPress miał 12 grafik w tym
+  samym gradiencie turkus→fiolet, niezależnie od tematu wpisu. Zastąpiliśmy je
+  płaskimi w kolorach kategorii. Oryginały zostają w historii gita (pierwszy
+  commit) i na starym serwerze w `/wp-content/uploads/`.
+- **Zdjęcie autora** pochodzi z repozytorium `website_marcelpekala.pl`
+  (`marcel-pekala-hero.jpg`), przycięte do kwadratu 640×640. Trafia do boksu
+  autora, stopki i encji `Person` w danych strukturalnych.

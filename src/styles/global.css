@@ -28,9 +28,17 @@
 
 /* =========================================================================
    Design system Web2SEO
-   Baza kolorystyczna: niebieski (Ahrefs) jako kolor wiodący, pomarańcz
-   (Cloudflare) jako akcent wezwań do działania. Granat 950 pod sekcje
-   kontrastowe: hero i stopkę.
+
+   Dwie zasady prowadzące cały układ:
+
+   1. Kanty proste. Zero zaokrągleń — dlatego wszystkie `--radius-*` są
+      wyzerowane niżej. Gdyby ktoś odruchowo napisał `rounded-lg`, róg i tak
+      zostanie ostry.
+   2. Płaski kolor. Zero gradientów i cieni barwnych; tła są jednolite,
+      a hierarchię buduje kontrast i grubość bloku, nie przejście tonalne.
+
+   Kolor wiodący interfejsu jest niebieski, ale każda kategoria wnosi własny
+   (`--cat`) i przejmuje nim akcenty w swoim obrębie.
    ========================================================================= */
 
 @theme {
@@ -62,6 +70,59 @@
 
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
   --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 0.06), 0 16px 32px -12px rgb(15 23 42 / 0.18);
+
+  /* Kanty proste w całym serwisie — utilki `rounded-*` nie mają czego dodać. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+
+/* -------------------------------------------------------- kolory kategorii */
+
+/*
+   Każda kategoria ustawia `--cat` dla swojego poddrzewa, a komponenty sięgają
+   po nią przez `bg-(--cat)`, `text-(--cat)`, `border-(--cat)`. Klasy piszemy
+   ręcznie, bo Tailwind skanuje kod źródłowy i nie zobaczyłby nazwy sklejonej
+   w czasie działania (`cat-${slug}`).
+
+   Kontrast każdego koloru z bielą: 5,18–7,10:1 — powyżej progu WCAG AA (4,5:1)
+   dla zwykłego tekstu, co jest warunkiem czytelnych pełnych bloków koloru.
+   `--cat-soft` to tło pod etykiety, `--cat-dark` — wariant pod hover.
+*/
+
+.cat-copywriting {
+  --cat: #b91c1c;
+  --cat-dark: #991b1b;
+  --cat-soft: #fef2f2;
+}
+
+.cat-link-building {
+  --cat: #047857;
+  --cat-dark: #065f46;
+  --cat-soft: #ecfdf5;
+}
+
+.cat-narzedzia-seo {
+  --cat: #c2410c;
+  --cat-dark: #9a3412;
+  --cat-soft: #fff7ed;
+}
+
+.cat-strategia-seo {
+  --cat: #1d4ed8;
+  --cat-dark: #1e40af;
+  --cat-soft: #eff6ff;
+}
+
+.cat-techniczne-seo {
+  --cat: #6d28d9;
+  --cat-dark: #5b21b6;
+  --cat-soft: #f5f3ff;
 }
 
 /* ------------------------------------------------------------------ bazowe */
@@ -97,7 +158,6 @@
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
-    border-radius: 2px;
   }
 
   ::selection {
@@ -182,17 +242,17 @@
   }
 
   .prose a {
-    color: var(--color-brand-700);
+    color: var(--cat, var(--color-brand-700));
     font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: var(--color-brand-200);
+    text-decoration-color: color-mix(in srgb, var(--cat, var(--color-brand-700)) 35%, transparent);
     text-underline-offset: 3px;
     text-decoration-thickness: 2px;
     transition: text-decoration-color 150ms ease, color 150ms ease;
   }
 
   .prose a:hover {
-    color: var(--color-brand-600);
+    color: var(--cat-dark, var(--color-brand-600));
     text-decoration-color: currentColor;
   }
 
@@ -215,7 +275,7 @@
   }
 
   .prose li::marker {
-    color: var(--color-brand-500);
+    color: var(--cat, var(--color-brand-600));
   }
 
   .prose ol > li::marker {
@@ -224,14 +284,13 @@
   }
 
   .prose blockquote {
-    border-inline-start: 3px solid var(--color-accent-500);
+    border-inline-start: 4px solid var(--cat, var(--color-brand-600));
     padding-inline-start: 1.25em;
     color: var(--color-ink-600);
     font-style: italic;
   }
 
   .prose img {
-    border-radius: 0.75rem;
     border: 1px solid var(--color-ink-200);
   }
 
@@ -255,14 +314,12 @@
 
   .prose code {
     background-color: var(--color-ink-100);
-    border-radius: 0.3rem;
     padding: 0.15em 0.4em;
     font-size: 0.9em;
   }
 
   .prose pre {
     overflow-x: auto;
-    border-radius: 0.75rem;
     background-color: var(--color-ink-950);
     color: var(--color-ink-100);
     padding: 1.1rem 1.25rem;

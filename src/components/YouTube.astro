@@ -11,7 +11,7 @@ const { id, title = 'Materiał wideo w serwisie YouTube' } = Astro.props;
 const src = `https://www.youtube-nocookie.com/embed/${id}`;
 ---
 
-<div class="aspect-video overflow-hidden rounded-xl border border-ink-200 bg-ink-950">
+<div class="aspect-video overflow-hidden border border-ink-200 bg-ink-950">
   <iframe
     src={src}
     title={title}

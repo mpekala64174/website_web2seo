@@ -1,5 +1,7 @@
 ---
-import { AUTHOR, CATEGORIES, LEGAL_NAV, SITE } from '../consts';
+import { Image } from 'astro:assets';
+import { AUTHOR, CATEGORIES, categoryColorClass, LEGAL_NAV, SITE } from '../consts';
+import authorPhoto from '../assets/marcel-pekala.jpg';
 
 const year = new Date().getFullYear();
 ---
@@ -9,7 +11,7 @@ const year = new Date().getFullYear();
     <div class="lg:col-span-2">
       <a href="/" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
         <span
-          class="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm font-black text-white"
+          class="grid size-8 place-items-center bg-brand-600 text-sm font-black text-white"
           aria-hidden="true">W2</span
         >
         <span>Web<span class="text-brand-500">2</span>SEO</span>
@@ -17,18 +19,39 @@ const year = new Date().getFullYear();
       <p class="mt-4 max-w-md text-sm leading-relaxed text-ink-400">
         {SITE.description}
       </p>
+
+      <div class="mt-6 flex items-center gap-3">
+        <Image
+          src={authorPhoto}
+          alt={`${AUTHOR.name} — ${AUTHOR.jobTitle}`}
+          width={48}
+          height={48}
+          loading="lazy"
+          class="size-12 shrink-0 object-cover"
+        />
+        <p class="text-sm text-ink-400">
+          Redaguje <a
+            href={AUTHOR.url}
+            rel="noopener author"
+            class="font-semibold text-white underline decoration-brand-500 decoration-2 underline-offset-4
+                   transition-colors hover:text-brand-200">{AUTHOR.name}</a
+          ><br />{AUTHOR.jobTitle}
+        </p>
+      </div>
     </div>
 
     <nav aria-label="Kategorie w stopce">
-      <h2 class="text-sm font-semibold text-white">Kategorie</h2>
+      <h2 class="text-sm font-bold tracking-wide text-white uppercase">Kategorie</h2>
       <ul class="mt-4 space-y-2.5">
         {
           CATEGORIES.map((category) => (
-            <li>
+            <li class={categoryColorClass(category.slug)}>
               <a
                 href={`/${category.slug}/`}
-                class="text-sm text-ink-400 transition-colors hover:text-white"
+                class="group flex items-center gap-2.5 text-sm text-ink-400 transition-colors hover:text-white"
               >
+                {/* Kwadrat w kolorze kategorii — ten sam klucz co na kartach i w nagłówkach. */}
+                <span class="size-2.5 shrink-0 bg-(--cat)" aria-hidden="true" />
                 {category.name}
               </a>
             </li>
@@ -38,7 +61,7 @@ const year = new Date().getFullYear();
     </nav>
 
     <nav aria-label="Informacje">
-      <h2 class="text-sm font-semibold text-white">Serwis</h2>
+      <h2 class="text-sm font-bold tracking-wide text-white uppercase">Serwis</h2>
       <ul class="mt-4 space-y-2.5">
         {
           LEGAL_NAV.map((item) => (

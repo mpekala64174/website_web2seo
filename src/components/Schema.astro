@@ -1,5 +1,7 @@
 ---
+import { getImage } from 'astro:assets';
 import { AUTHOR, SITE } from '../consts';
+import authorPhoto from '../assets/marcel-pekala.jpg';
 
 interface Crumb {
   href: string;
@@ -23,6 +25,13 @@ const { type, title, description, canonical, image, publishedAt, modifiedAt, bre
 
 const abs = (path: string) => new URL(path, SITE.url).href;
 
+// Zdjęcie autora w encji Person — wyszukiwarki i modele językowe traktują je
+// jako element potwierdzający autorstwo. Musi być bezwzględnym URL-em do
+// pliku wynikowego, stąd getImage() zamiast surowego importu.
+const personImage = abs(
+  (await getImage({ src: authorPhoto, width: 400, height: 400, format: 'jpeg' })).src
+);
+
 const organization = {
   '@type': 'Organization',
   '@id': `${SITE.url}/#organization`,
@@ -36,6 +45,7 @@ const person = {
   name: AUTHOR.name,
   jobTitle: AUTHOR.jobTitle,
   url: AUTHOR.url,
+  image: personImage,
   sameAs: [...AUTHOR.sameAs],
 };
 

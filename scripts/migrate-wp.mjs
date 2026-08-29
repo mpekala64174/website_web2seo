@@ -390,6 +390,10 @@ async function convert(item, { slug, category, mediaIndex, isPage }) {
   md = md
     .replace(/ /g, ' ')
     .replace(/[ \t]+$/gm, '')
+    // Znaki sterujace C1 (U+0080-U+009F) to slad po tresci zapisanej w WP
+    // jako Windows-1252, a odczytanej jak UTF-8. W przegladarce renderuja sie
+    // jako pusty prostokat. Przy okazji wycinamy znaki zerowej szerokosci.
+    .replace(/[\u0080-\u009f\u200b-\u200d\ufeff\u00ad]/g, '')
     // Turndown wcina punkty listy trzema spacjami — normalizujemy do jednej
     .replace(/^(\s*)-\s{2,}/gm, '$1- ')
     .replace(/\n{3,}/g, '\n\n')

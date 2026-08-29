@@ -27,10 +27,21 @@ export const AUTHOR = {
  *
  * `description` i `intro` powstały przy migracji (WordPress nie miał opisów
  * kategorii) — to teksty do redakcyjnej korekty.
+ *
+ * Każda kategoria ma własny kolor. `color` służy metatagom i danym
+ * strukturalnym; w warstwie wizualnej działa klasa `.cat-<slug>`
+ * z `src/styles/global.css`, która ustawia zmienną `--cat` — nazw klas
+ * Tailwinda nie da się składać dynamicznie, więc kolor wchodzi do CSS
+ * zmienną, a nie utilitką.
+ *
+ * Wszystkie kolory przechodzą WCAG AA z białym tekstem (kontrast 5,2–7,1:1),
+ * co jest warunkiem czytelności pełnych bloków koloru.
  */
 export const CATEGORIES = [
   {
     slug: 'copywriting',
+    /** czerwony #b91c1c — kontrast z bielą sprawdzony pod WCAG AA */
+    color: '#b91c1c',
     name: 'Copywriting',
     description:
       'Copywriting SEO w praktyce – jak pisać teksty, które czyta człowiek, a docenia wyszukiwarka.',
@@ -39,6 +50,8 @@ export const CATEGORIES = [
   },
   {
     slug: 'link-building',
+    /** zielony #047857 — kontrast z bielą sprawdzony pod WCAG AA */
+    color: '#047857',
     name: 'Link building',
     description:
       'Budowanie profilu linków bez łamania wytycznych Google – strategie, ryzyka i bezpieczne źródła odnośników.',
@@ -47,6 +60,8 @@ export const CATEGORIES = [
   },
   {
     slug: 'narzedzia-seo',
+    /** pomarańczowy #c2410c — kontrast z bielą sprawdzony pod WCAG AA */
+    color: '#c2410c',
     name: 'Narzędzia SEO',
     description:
       'Narzędzia SEO i AI w codziennej pracy pozycjonera – przeglądy, instrukcje i konkretne zastosowania.',
@@ -55,6 +70,8 @@ export const CATEGORIES = [
   },
   {
     slug: 'strategia-seo',
+    /** niebieski #1d4ed8 — kontrast z bielą sprawdzony pod WCAG AA */
+    color: '#1d4ed8',
     name: 'Strategia SEO',
     description:
       'Strategia pozycjonowania – priorytety, aktualizacje algorytmu Google i planowanie działań SEO.',
@@ -63,6 +80,8 @@ export const CATEGORIES = [
   },
   {
     slug: 'techniczne-seo',
+    /** fioletowy #6d28d9 — kontrast z bielą sprawdzony pod WCAG AA */
+    color: '#6d28d9',
     name: 'Techniczne SEO',
     description:
       'Techniczne SEO – audyty, indeksacja, struktura treści i wszystko, co dzieje się pod maską strony.',
@@ -79,9 +98,22 @@ export function categoryName(slug: string): string {
   return CATEGORY_BY_SLUG.get(slug as CategorySlug)?.name ?? slug;
 }
 
+export function categoryColor(slug: string): string {
+  return CATEGORY_BY_SLUG.get(slug as CategorySlug)?.color ?? '#1d4ed8';
+}
+
+/**
+ * Klasa ustawiająca `--cat` dla poddrzewa. Zakładamy ją na element nadrzędny,
+ * a dzieci sięgają po kolor przez `bg-(--cat)`, `text-(--cat)` itd.
+ */
+export function categoryColorClass(slug: string): string {
+  return `cat-${slug}`;
+}
+
 export const NAV = CATEGORIES.map((c) => ({
   href: `/${c.slug}/`,
   label: c.name,
+  slug: c.slug,
 }));
 
 export const LEGAL_NAV = [

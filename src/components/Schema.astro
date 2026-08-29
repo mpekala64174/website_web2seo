@@ -1,0 +1,103 @@
+---
+import { AUTHOR, SITE } from '../consts';
+
+interface Crumb {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  type: 'website' | 'article' | 'page';
+  title: string;
+  description: string;
+  canonical: string;
+  /** Bezwzględny URL okładki — wymagany przez Google dla Article. */
+  image?: string;
+  publishedAt?: string;
+  modifiedAt?: string;
+  breadcrumbs?: Crumb[];
+}
+
+const { type, title, description, canonical, image, publishedAt, modifiedAt, breadcrumbs } =
+  Astro.props;
+
+const abs = (path: string) => new URL(path, SITE.url).href;
+
+const organization = {
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.name,
+  url: `${SITE.url}/`,
+};
+
+const person = {
+  '@type': 'Person',
+  '@id': `${SITE.url}/#author`,
+  name: AUTHOR.name,
+  jobTitle: AUTHOR.jobTitle,
+  url: AUTHOR.url,
+  sameAs: [...AUTHOR.sameAs],
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  url: `${SITE.url}/`,
+  name: SITE.name,
+  description: SITE.description,
+  inLanguage: SITE.lang,
+  publisher: { '@id': organization['@id'] },
+};
+
+const graph: Record<string, unknown>[] = [organization, person, website];
+
+if (type === 'article') {
+  graph.push({
+    '@type': 'BlogPosting',
+    '@id': `${canonical}#article`,
+    headline: title,
+    description,
+    inLanguage: SITE.lang,
+    url: canonical,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+    ...(image ? { image: [image] } : {}),
+    ...(publishedAt ? { datePublished: publishedAt } : {}),
+    // Google traktuje brak dateModified jak brak aktualizacji — przy jej braku
+    // podajemy datę publikacji, żeby pole nie zostało puste.
+    dateModified: modifiedAt ?? publishedAt,
+    author: { '@id': person['@id'] },
+    publisher: { '@id': organization['@id'] },
+    isPartOf: { '@id': website['@id'] },
+  });
+} else {
+  graph.push({
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: SITE.lang,
+    isPartOf: { '@id': website['@id'] },
+  });
+}
+
+if (breadcrumbs?.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonical}#breadcrumbs`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Strona główna', item: `${SITE.url}/` },
+      ...breadcrumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 2,
+        name: crumb.label,
+        item: abs(crumb.href),
+      })),
+    ],
+  });
+}
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />

@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+
+{/*
+  Obrazek z podpisem, używany przez treści przeniesione z galerii WordPressa.
+  Import obrazka (a nie ścieżka tekstowa) pozwala Astro wygenerować warianty
+  WebP/AVIF i znać wymiary — brak CLS przy wczytywaniu.
+*/}
+<figure>
+  <Image
+    src={src}
+    alt={alt}
+    widths={[480, 800, 1200]}
+    sizes="(min-width: 768px) 45rem, 100vw"
+    loading="lazy"
+    decoding="async"
+    class="w-full rounded-xl border border-ink-200"
+  />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

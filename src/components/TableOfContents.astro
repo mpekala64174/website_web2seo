@@ -1,0 +1,39 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  class?: string;
+}
+
+const { headings, class: className } = Astro.props;
+
+// Bierzemy H2 i H3 — H4 rozbiłoby spis na zbyt wiele poziomów.
+// Stary WordPress pokazywał tu wtyczkę ez-toc; odtwarzamy tę funkcję natywnie.
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 1 && (
+    <nav aria-labelledby="toc-heading" class:list={['text-sm', className]}>
+      <h2 id="toc-heading" class="text-xs font-bold tracking-wide text-ink-950 uppercase">
+        Spis treści
+      </h2>
+      <ol class="mt-3 space-y-1 border-s border-ink-200 ps-4">
+        {items.map((heading) => (
+          <li class:list={[heading.depth === 3 && 'ps-3']}>
+            <a
+              href={`#${heading.slug}`}
+              class:list={[
+                'block py-1 leading-snug transition-colors hover:text-brand-700',
+                heading.depth === 3 ? 'text-ink-600' : 'font-medium text-ink-700',
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

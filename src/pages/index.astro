@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { CATEGORIES, SITE } from '../consts';
+import { getPosts, getPostsGroupedByCategory } from '../lib/blog';
+
+const posts = await getPosts();
+const [latest, ...recent] = posts.slice(0, 4);
+const grouped = await getPostsGroupedByCategory();
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} type="website" rawTitle>
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-ink-950">
+    <!-- Delikatna poświata w kolorze marki; czysty CSS, żeby nie dokładać obrazka. -->
+    <div
+      class="pointer-events-none absolute inset-0 opacity-70"
+      style="background: radial-gradient(60rem 30rem at 15% -10%, #1e3a8a 0%, transparent 60%), radial-gradient(40rem 24rem at 90% 0%, #1d4ed8 0%, transparent 55%);"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="container-page relative py-16 lg:py-24">
+      <p class="text-sm font-semibold tracking-wide text-brand-200 uppercase">
+        Web2SEO
+      </p>
+      <h1
+        class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-white md:text-5xl lg:text-6xl lg:leading-[1.05]"
+      >
+        Blog o SEO dla pozycjonerów
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-200 lg:text-xl">
+        Praktyczne materiały o pozycjonowaniu — copywriting, link building, narzędzia, techniczne
+        SEO i strategia. Bez teorii oderwanej od wyników.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <a
+          href="#najnowsze"
+          class="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold
+                 text-ink-950 transition-colors hover:bg-accent-600"
+        >
+          Czytaj najnowsze wpisy
+          <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M10 3a.75.75 0 0 1 .75.75v9.44l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 1 1 1.06-1.06l3.22 3.22V3.75A.75.75 0 0 1 10 3Z"
+              clip-rule="evenodd"></path>
+          </svg>
+        </a>
+        <a
+          href="/rss.xml"
+          class="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm
+                 font-semibold text-white transition-colors hover:bg-white/10"
+        >
+          Kanał RSS
+        </a>
+      </div>
+
+      <ul class="mt-12 flex flex-wrap gap-2">
+        {
+          CATEGORIES.map((category) => (
+            <li>
+              <a
+                href={`/${category.slug}/`}
+                class="inline-flex rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm
+                       font-medium text-ink-200 transition-colors hover:border-white/30 hover:text-white"
+              >
+                {category.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Najnowsze wpisy -->
+  <section class="container-page py-14 lg:py-20" aria-labelledby="najnowsze">
+    <h2
+      id="najnowsze"
+      class="text-2xl font-extrabold tracking-tight text-ink-950 lg:text-3xl"
+    >
+      Najnowsze wpisy
+    </h2>
+
+    {latest && <div class="mt-8"><PostCard post={latest} featured /></div>}
+
+    {
+      recent.length > 0 && (
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {recent.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Sekcje kategorii — odwzorowanie układu strony głównej ze starego serwisu -->
+  {
+    grouped.map(({ category, posts: categoryPosts }) => (
+      <section
+        class="border-t border-ink-200 py-14 lg:py-16"
+        aria-labelledby={`kategoria-${category.slug}`}
+      >
+        <div class="container-page">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <h2
+                id={`kategoria-${category.slug}`}
+                class="text-2xl font-extrabold tracking-tight text-ink-950"
+              >
+                <a href={`/${category.slug}/`} class="transition-colors hover:text-brand-700">
+                  {category.name}
+                </a>
+              </h2>
+              <p class="mt-2 text-ink-600">{category.description}</p>
+            </div>
+            <a
+              href={`/${category.slug}/`}
+              class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-700
+                     transition-colors hover:text-brand-600"
+            >
+              Wszystkie wpisy
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {categoryPosts.map((post) => (
+              <PostCard post={post} showCategory={false} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>

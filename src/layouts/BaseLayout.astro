@@ -1,0 +1,133 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Schema from '../components/Schema.astro';
+import { SITE } from '../consts';
+
+interface Crumb {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  /** Typ danych strukturalnych i karty Open Graph. */
+  type?: 'website' | 'article' | 'page';
+  /** Bezwzględny URL obrazka do Open Graph. */
+  image?: string;
+  imageAlt?: string;
+  publishedAt?: string;
+  modifiedAt?: string;
+  breadcrumbs?: Crumb[];
+  noindex?: boolean;
+  /** Tytuł podany w całości, bez doklejania nazwy serwisu. */
+  rawTitle?: boolean;
+}
+
+const {
+  title,
+  description,
+  type = 'page',
+  image,
+  imageAlt,
+  publishedAt,
+  modifiedAt,
+  breadcrumbs,
+  noindex = false,
+  rawTitle = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+
+// Google ucina <title> w okolicach 60 znaków. Nazwę serwisu doklejamy tylko
+// wtedy, gdy się zmieści — inaczej sufiks wypchnąłby z wyniku końcówkę
+// tytułu, która niesie właściwą treść.
+const withSuffix = `${title} – ${SITE.name}`;
+const pageTitle = rawTitle || withSuffix.length > 60 ? title : withSuffix;
+
+const ogType = type === 'article' ? 'article' : 'website';
+
+// Strony bez własnej okładki (główna, kategorie, 404) dostają wspólną grafikę,
+// żeby udostępnienie linku nigdy nie wyglądało na pustą kartę.
+const ogImage = image ?? new URL('/og/default.png', SITE.url).href;
+const ogImageAlt = image ? imageAlt : `${SITE.name} — ${SITE.description}`;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Fonty ładujemy z własnego serwera, więc wystarczy preload najczęściej
+         używanego podzbioru; latin-ext dociąga się przy polskich znakach. -->
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-ext.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    {/* Zarówno okładki wpisów, jak i grafika domyślna są przycinane do 1200x630. */}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    {modifiedAt && <meta property="article:modified_time" content={modifiedAt} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+
+    <Schema
+      type={type}
+      title={pageTitle}
+      description={description}
+      canonical={canonical}
+      image={ogImage}
+      publishedAt={publishedAt}
+      modifiedAt={modifiedAt}
+      breadcrumbs={breadcrumbs}
+    />
+  </head>
+
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#tresc"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-100
+             focus:rounded-lg focus:bg-ink-950 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Przejdź do treści
+    </a>
+
+    <Header />
+
+    <main id="tresc" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

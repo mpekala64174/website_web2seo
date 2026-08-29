@@ -1,0 +1,20 @@
+# build
+dist/
+.astro/
+
+# deps
+node_modules/
+
+# env / sekrety
+.env
+.env.*
+!.env.deploy.example
+
+# OS / edytory
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# katalog roboczy migracji (surowe dumpy z WordPressa)
+.migration-cache/

@@ -1,0 +1,23 @@
+---
+interface Props {
+  id: string;
+  title?: string;
+}
+
+const { id, title = 'Materiał wideo w serwisie YouTube' } = Astro.props;
+
+// youtube-nocookie.com nie zakłada ciasteczek śledzących do momentu odtworzenia,
+// a `loading="lazy"` odsuwa cały koszt osadzenia poza pierwsze malowanie strony.
+const src = `https://www.youtube-nocookie.com/embed/${id}`;
+---
+
+<div class="aspect-video overflow-hidden rounded-xl border border-ink-200 bg-ink-950">
+  <iframe
+    src={src}
+    title={title}
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen
+    class="size-full border-0"></iframe>
+</div>

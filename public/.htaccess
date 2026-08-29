@@ -1,0 +1,157 @@
+# ==========================================================================
+# web2seo.pl — konfiguracja hostingu Apache
+# Plik leży w public/, więc Astro kopiuje go do dist/ przy każdym buildzie.
+#
+# UWAGA MIGRACYJNA: deploy nie kasuje plików WordPressa z serwera
+# (dangerous-clean-slate: false). Sekcja 2 zamyka wejścia do starego WP.
+# Po potwierdzeniu, że nowy serwis działa, usuń resztki WP z hostingu ręcznie.
+# ==========================================================================
+
+Options -Indexes
+
+# Bez tej linii Apache podałby index.php starego WordPressa zamiast naszego
+# index.html — to najważniejsza reguła w całym pliku.
+DirectoryIndex index.html index.htm
+
+# --- 1. HTTPS + non-www (jedna wersja domeny, jeden zestaw sygnałów) -------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # http -> https
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # www -> non-www
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+  # --- 2. pozostałości po WordPressie ------------------------------------
+  # Adresy wpisów i kategorii zostały zachowane 1:1, więc nie ma tu żadnych
+  # przekierowań treści — tylko domknięcie endpointów, które nie mają już
+  # odpowiednika w statycznym serwisie.
+  #
+  # Chcesz tymczasowo wrócić do panelu WP? Zakomentuj regułę wp-admin/wp-login.
+
+  # panel i logowanie — zamykamy, żeby nieaktualizowany WP nie był wektorem ataku
+  RewriteRule ^wp-admin(/.*)?$ / [R=301,L]
+  RewriteRule ^wp-login\.php$ / [R=301,L]
+  RewriteRule ^wp-includes(/.*)?$ / [R=301,L]
+  RewriteRule ^wp-json(/.*)?$ / [R=301,L]
+  RewriteRule ^xmlrpc\.php$ / [R=301,L]
+
+  # UWAGA: /wp-content/uploads/ zostaje dostępne. Stare adresy obrazków bywają
+  # zaindeksowane w Google Grafika i podlinkowane z zewnątrz — kasowanie ich
+  # 301-ką na stronę główną to sygnał soft 404. Wykonanie PHP w tym katalogu
+  # blokuje sekcja "wyłączenie PHP" poniżej.
+  RewriteRule ^wp-content/(?!uploads/)(.*)$ / [R=301,L]
+
+  # feedy
+  RewriteRule ^feed/?$ /rss.xml [R=301,L]
+  RewriteRule ^comments/feed/?$ /rss.xml [R=301,L]
+  RewriteRule ^(.+)/feed/?$ /$1/ [R=301,L]
+
+  # mapa strony z WP -> mapa generowana przez Astro
+  RewriteRule ^wp-sitemap.*\.xml$ /sitemap-index.xml [R=301,L]
+  RewriteRule ^sitemap_index\.xml$ /sitemap-index.xml [R=301,L]
+
+  # strony załączników i trackbacki
+  RewriteRule ^(.+)/attachment/(.+)/?$ /$1/ [R=301,L]
+  RewriteRule ^(.+)/trackback/?$ /$1/ [R=301,L]
+
+  # adresy z parametrem ?p= i ?page_id=
+  RewriteCond %{QUERY_STRING} ^(p|page_id)=\d+
+  RewriteRule ^$ /? [R=301,L]
+
+  # wyszukiwarka wewnętrzna WP
+  RewriteCond %{QUERY_STRING} ^s=
+  RewriteRule ^$ /? [R=301,L]
+
+  # --- 3. trailing slash --------------------------------------------------
+  # Astro generuje katalogi (/copywriting/index.html) — domykamy adresy bez
+  # ukośnika, żeby każdy zasób miał dokładnie jeden kanoniczny adres.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{2,5}$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+</IfModule>
+
+# --- 4. wyłączenie PHP -----------------------------------------------------
+# Serwis jest w całości statyczny. Żaden .php nie powinien się wykonać —
+# dotyczy to również plików pozostałych po WordPressie.
+<FilesMatch "\.(php|php[0-9]?|phtml|phar)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# --- 5. strona 404 ---------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# --- 6. kompresja ----------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+  AddOutputFilterByType DEFLATE application/json application/xml
+  AddOutputFilterByType DEFLATE application/rss+xml image/svg+xml
+</IfModule>
+
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json
+  AddOutputFilterByType BROTLI_COMPRESS application/xml image/svg+xml
+</IfModule>
+
+# --- 7. cache --------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  ExpiresByType text/css                      "access plus 1 year"
+  ExpiresByType application/javascript        "access plus 1 year"
+  ExpiresByType font/woff2                    "access plus 1 year"
+  ExpiresByType image/avif                    "access plus 1 year"
+  ExpiresByType image/webp                    "access plus 1 year"
+  ExpiresByType image/jpeg                    "access plus 6 months"
+  ExpiresByType image/png                     "access plus 6 months"
+  ExpiresByType image/svg+xml                 "access plus 6 months"
+
+  # HTML — bez cache, żeby zmiany treści były widoczne od razu po deployu
+  ExpiresByType text/html                     "access plus 0 seconds"
+  ExpiresByType application/rss+xml           "access plus 1 hour"
+  ExpiresByType application/xml               "access plus 1 hour"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Zasoby z hashem w nazwie (Astro: /_astro/*) — bezpiecznie cache'ować na rok.
+  <FilesMatch "\.(css|js|woff2|avif|webp)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # --- 8. nagłówki bezpieczeństwa ------------------------------------------
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+  # Jedyny zasób zewnętrzny to osadzenie YouTube w jednym wpisie — stąd frame-src.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+</IfModule>
+
+# --- 9. typy MIME ----------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType application/manifest+json .webmanifest
+  AddCharset UTF-8 .txt .html .css .js .xml .json
+</IfModule>

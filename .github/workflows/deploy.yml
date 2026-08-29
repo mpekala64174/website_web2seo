@@ -1,0 +1,102 @@
+name: Build & Deploy (FTP)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Katalog docelowy na serwerze (musi kończyć się ukośnikiem)'
+        required: true
+        default: '/domains/web2seo.pl/public_html/'
+
+# Deploy przez FTP nie znosi równoległości — dwa naraz mieszałyby pliki
+# na serwerze. Nowszy push anuluje poprzedni, który jeszcze nie zdążył wejść.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # --- Bezpieczniki. Deploy idzie prosto na produkcję i nadpisuje stronę,
+      #     więc build musi udowodnić, że jest kompletny, zanim ruszy FTP.
+
+      - name: Kontrola adresów (parytet ze starym WordPressem)
+        run: npm run check:urls
+
+      - name: Audyt builda (linki, metadane, alt)
+        run: npm run audit
+
+      - name: Sanity check
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/.htaccess
+          test -f dist/robots.txt
+          test -f dist/sitemap-index.xml
+          test -f dist/rss.xml
+          test -f dist/strategia-seo/przeglad-od-ai-ai-overviews-w-polsce/index.html
+          echo "Plików w dist: $(find dist -type f | wc -l)"
+
+      # Hosting bywa powolny przy nawiązywaniu sesji FTPS — domyślne 30 s
+      # potrafi wywalić się na „Timeout (control socket)". Stąd dłuższy limit
+      # i jedno automatyczne powtórzenie, zanim uznamy deploy za nieudany.
+      - name: Deploy via FTP
+        id: ftp
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          timeout: 180000
+          local-dir: ./dist/
+          server-dir: ${{ github.event.inputs.target || vars.FTP_TARGET_DIR }}
+          # Nie czyścimy katalogu: na serwerze zostają jeszcze pliki WordPressa
+          # (m.in. wp-content/uploads ze starymi adresami obrazków).
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+
+      - name: Deploy via FTP (ponowna próba)
+        if: steps.ftp.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          timeout: 180000
+          local-dir: ./dist/
+          server-dir: ${{ github.event.inputs.target || vars.FTP_TARGET_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**

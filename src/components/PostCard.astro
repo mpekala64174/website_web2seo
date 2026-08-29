@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import { categoryName } from '../consts';
+import { formatDate, isoDate, postUrl, type Post } from '../lib/blog';
+
+interface Props {
+  post: Post;
+  /** Karta wiodąca — większa okładka i zajawka. Używana na pierwszym wpisie. */
+  featured?: boolean;
+  /** Na stronie kategorii etykieta kategorii jest zbędnym powtórzeniem. */
+  showCategory?: boolean;
+  /** Poziom nagłówka karty — dobierany do struktury sekcji na stronie. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, featured = false, showCategory = true, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const url = postUrl(post);
+const { title, description, pubDate, cover, coverAlt, category } = post.data;
+---
+
+<article
+  class:list={[
+    'group relative flex flex-col overflow-hidden rounded-2xl border border-ink-200 bg-white',
+    'shadow-card transition-shadow duration-200 hover:shadow-card-hover',
+    featured && 'sm:flex-row',
+  ]}
+>
+  {
+    cover && (
+      <div
+        class:list={[
+          'overflow-hidden bg-ink-100',
+          featured ? 'sm:w-1/2 sm:shrink-0' : 'aspect-[16/9]',
+        ]}
+      >
+        <Image
+          src={cover}
+          alt={coverAlt ?? ''}
+          widths={featured ? [480, 720, 960] : [360, 540, 720]}
+          sizes={
+            featured
+              ? '(min-width: 640px) 32rem, 100vw'
+              : '(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 100vw'
+          }
+          loading={featured ? 'eager' : 'lazy'}
+          class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+      </div>
+    )
+  }
+
+  <div class:list={['flex flex-1 flex-col p-5 lg:p-6', featured && 'sm:justify-center lg:p-8']}>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      {
+        showCategory && (
+          <a
+            href={`/${category}/`}
+            class="relative z-10 font-semibold text-brand-700 transition-colors hover:text-brand-600"
+          >
+            {categoryName(category)}
+          </a>
+        )
+      }
+      <time datetime={isoDate(pubDate)} class="text-ink-600">{formatDate(pubDate)}</time>
+    </div>
+
+    <Heading
+      class:list={[
+        'mt-2 font-bold tracking-tight text-ink-950',
+        featured ? 'text-xl lg:text-2xl' : 'text-lg',
+      ]}
+    >
+      {/* Rozciągnięty link: całą kartę da się kliknąć, a w drzewie dostępności
+          zostaje jeden sensowny odnośnik z tytułem wpisu. */}
+      <a href={url} class="after:absolute after:inset-0 after:content-['']">
+        {title}
+      </a>
+    </Heading>
+
+    <p
+      class:list={[
+        'mt-2 text-sm leading-relaxed text-ink-600',
+        featured ? 'line-clamp-4' : 'line-clamp-3',
+      ]}
+    >
+      {description}
+    </p>
+
+    <span
+      class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-950
+             transition-colors group-hover:text-brand-700"
+      aria-hidden="true"
+    >
+      Czytaj dalej
+      <svg class="size-4" viewBox="0 0 20 20" fill="currentColor">
+        <path
+          fill-rule="evenodd"
+          d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z"
+          clip-rule="evenodd"></path>
+      </svg>
+    </span>
+  </div>
+</article>

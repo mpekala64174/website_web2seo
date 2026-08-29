@@ -1,0 +1,84 @@
+---
+import { AUTHOR, CATEGORIES, LEGAL_NAV, SITE } from '../consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 bg-ink-950 text-ink-200">
+  <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
+    <div class="lg:col-span-2">
+      <a href="/" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
+        <span
+          class="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm font-black text-white"
+          aria-hidden="true">W2</span
+        >
+        <span>Web<span class="text-brand-500">2</span>SEO</span>
+      </a>
+      <p class="mt-4 max-w-md text-sm leading-relaxed text-ink-400">
+        {SITE.description}
+      </p>
+    </div>
+
+    <nav aria-label="Kategorie w stopce">
+      <h2 class="text-sm font-semibold text-white">Kategorie</h2>
+      <ul class="mt-4 space-y-2.5">
+        {
+          CATEGORIES.map((category) => (
+            <li>
+              <a
+                href={`/${category.slug}/`}
+                class="text-sm text-ink-400 transition-colors hover:text-white"
+              >
+                {category.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav aria-label="Informacje">
+      <h2 class="text-sm font-semibold text-white">Serwis</h2>
+      <ul class="mt-4 space-y-2.5">
+        {
+          LEGAL_NAV.map((item) => (
+            <li>
+              <a href={item.href} class="text-sm text-ink-400 transition-colors hover:text-white">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="/rss.xml" class="text-sm text-ink-400 transition-colors hover:text-white">
+            Kanał RSS
+          </a>
+        </li>
+        <li>
+          <a
+            href={AUTHOR.url}
+            rel="noopener author"
+            class="text-sm text-ink-400 transition-colors hover:text-white"
+          >
+            O autorze
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div
+      class="container-page flex flex-col gap-2 py-6 text-sm text-ink-400 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>&copy; {year} {SITE.name}. Wszelkie prawa zastrzeżone.</p>
+      <p>
+        Autor: <a
+          href={AUTHOR.url}
+          rel="noopener author"
+          class="font-medium text-ink-200 transition-colors hover:text-white">{AUTHOR.name}</a
+        >
+      </p>
+    </div>
+  </div>
+</footer>

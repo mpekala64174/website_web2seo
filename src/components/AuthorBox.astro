@@ -1,0 +1,28 @@
+---
+import { AUTHOR } from '../consts';
+---
+
+<aside
+  class="mt-14 flex flex-col gap-4 rounded-2xl border border-ink-200 bg-ink-50 p-6 sm:flex-row sm:items-center sm:gap-6"
+>
+  <div
+    class="grid size-14 shrink-0 place-items-center rounded-full bg-brand-600 text-lg font-black text-white"
+    aria-hidden="true"
+  >
+    MP
+  </div>
+  <div>
+    <p class="text-xs font-semibold tracking-wide text-ink-600 uppercase">Autor</p>
+    <p class="mt-0.5 text-lg font-bold text-ink-950">
+      <a
+        href={AUTHOR.url}
+        rel="noopener author"
+        class="transition-colors hover:text-brand-700">{AUTHOR.name}</a
+      >
+    </p>
+    <p class="mt-1 text-sm leading-relaxed text-ink-600">
+      {AUTHOR.jobTitle}. Pisze o pozycjonowaniu z perspektywy codziennej pracy nad widocznością
+      stron — bez teorii oderwanej od wyników.
+    </p>
+  </div>
+</aside>

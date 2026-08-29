@@ -1,0 +1,31 @@
+# web2seo.pl
+
+User-agent: *
+Allow: /
+Disallow: /wp-admin/
+Disallow: /wp-includes/
+
+# Crawlery AI — świadomie wpuszczone (GEO: cytowania w AI Overviews, ChatGPT, Perplexity).
+# Żeby zablokować któryś, zamień przy nim Allow na Disallow.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://web2seo.pl/sitemap-index.xml

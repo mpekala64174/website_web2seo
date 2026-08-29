@@ -1,0 +1,61 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORIES } from '../../consts';
+import { getPostsByCategory } from '../../lib/blog';
+
+export const getStaticPaths = (() =>
+  CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }))) satisfies GetStaticPaths;
+
+const { category } = Astro.props;
+const posts = await getPostsByCategory(category.slug);
+
+const breadcrumbs = [{ href: `/${category.slug}/`, label: category.name }];
+const plural =
+  posts.length === 1 ? 'wpis' : posts.length >= 2 && posts.length <= 4 ? 'wpisy' : 'wpisów';
+---
+
+<BaseLayout
+  title={category.name}
+  description={category.description}
+  type="page"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="border-b border-ink-200 bg-ink-50">
+    <div class="container-page py-6">
+      <Breadcrumbs items={breadcrumbs} />
+    </div>
+  </div>
+
+  <header class="border-b border-ink-200 bg-ink-50">
+    <div class="container-page pb-12 lg:pb-16">
+      <p class="text-sm font-semibold tracking-wide text-brand-700 uppercase">Kategoria</p>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-balance text-ink-950 md:text-4xl">
+        {category.name}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600">{category.intro}</p>
+      <p class="mt-4 text-sm text-ink-600">{posts.length} {plural}</p>
+    </div>
+  </header>
+
+  <section class="container-page py-12 lg:py-16">
+    {
+      posts.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <PostCard post={post} showCategory={false} headingLevel="h2" />
+          ))}
+        </div>
+      ) : (
+        <p class="text-ink-600">
+          W tej kategorii nie ma jeszcze wpisów. <a href="/">Wróć na stronę główną</a>.
+        </p>
+      )
+    }
+  </section>
+</BaseLayout>

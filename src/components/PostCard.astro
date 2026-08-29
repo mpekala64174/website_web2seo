@@ -5,15 +5,13 @@ import { formatDate, isoDate, postUrl, type Post } from '../lib/blog';
 
 interface Props {
   post: Post;
-  /** Karta wiodąca — większa okładka i zajawka. Używana na pierwszym wpisie. */
-  featured?: boolean;
   /** Na stronie kategorii etykieta kategorii jest zbędnym powtórzeniem. */
   showCategory?: boolean;
   /** Poziom nagłówka karty — dobierany do struktury sekcji na stronie. */
   headingLevel?: 'h2' | 'h3';
 }
 
-const { post, featured = false, showCategory = true, headingLevel = 'h3' } = Astro.props;
+const { post, showCategory = true, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
 const url = postUrl(post);
 const { title, description, pubDate, cover, coverAlt, category } = post.data;
@@ -28,46 +26,30 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
     categoryColorClass(category),
     'group relative flex flex-col overflow-hidden border border-ink-200 bg-white',
     'transition-shadow duration-200 hover:shadow-card-hover',
-    featured && 'sm:flex-row',
   ]}
 >
   {/* Belka koloru kategorii — jedyny stały akcent, także gdy wpis nie ma okładki. */}
-  <div
-    class:list={['bg-(--cat)', featured ? 'h-1.5 sm:h-auto sm:w-1.5' : 'h-1.5']}
-    aria-hidden="true"
-  >
-  </div>
+  <div class="h-1.5 bg-(--cat)" aria-hidden="true"></div>
 
   {
     cover && (
       // Okładka wypełnia kadr przez pozycjonowanie bezwzględne, nie przez
-      // `h-full`. Astro dokłada obrazkom `height:auto`, a karta wiodąca od
-      // breakpointu `sm` jest rozciągana przez fleksa i nie ma własnej
-      // wysokości — procent nie miałby się wtedy do czego odnieść i pod
-      // zdjęciem zostawała pusta płaszczyzna.
-      <div
-        class:list={[
-          'relative overflow-hidden bg-ink-100',
-          featured ? 'aspect-[16/9] sm:aspect-auto sm:w-1/2 sm:shrink-0' : 'aspect-[16/9]',
-        ]}
-      >
+      // `h-full` — Astro dokłada obrazkom `height:auto`, więc procentowa
+      // wysokość nie miałaby się do czego odnieść.
+      <div class="relative aspect-[16/9] overflow-hidden bg-ink-100">
         <Image
           src={cover}
           alt={coverAlt ?? ''}
-          widths={featured ? [480, 720, 960] : [360, 540, 720]}
-          sizes={
-            featured
-              ? '(min-width: 640px) 32rem, 100vw'
-              : '(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 100vw'
-          }
-          loading={featured ? 'eager' : 'lazy'}
+          widths={[360, 540, 720]}
+          sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 100vw"
+          loading="lazy"
           class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
     )
   }
 
-  <div class:list={['flex flex-1 flex-col p-5 lg:p-6', featured && 'sm:justify-center lg:p-8']}>
+  <div class="flex flex-1 flex-col p-5 lg:p-6">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       {
         showCategory && (
@@ -83,12 +65,7 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
       <time datetime={isoDate(pubDate)} class="text-ink-600">{formatDate(pubDate)}</time>
     </div>
 
-    <Heading
-      class:list={[
-        'mt-3 font-bold tracking-tight text-ink-950',
-        featured ? 'text-xl lg:text-2xl' : 'text-lg',
-      ]}
-    >
+    <Heading class="mt-3 text-lg font-bold tracking-tight text-ink-950">
       {/* Rozciągnięty link: całą kartę da się kliknąć, a w drzewie dostępności
           zostaje jeden sensowny odnośnik z tytułem wpisu. */}
       <a href={url} class="after:absolute after:inset-0 after:content-['']">
@@ -96,14 +73,7 @@ const { title, description, pubDate, cover, coverAlt, category } = post.data;
       </a>
     </Heading>
 
-    <p
-      class:list={[
-        'mt-2 text-sm leading-relaxed text-ink-600',
-        featured ? 'line-clamp-4' : 'line-clamp-3',
-      ]}
-    >
-      {description}
-    </p>
+    <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-600">{description}</p>
 
     <span
       class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-ink-950

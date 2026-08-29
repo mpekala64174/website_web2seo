@@ -5,8 +5,11 @@ import { CATEGORIES, categoryColorClass, SITE } from '../consts';
 import { getPosts, getPostsGroupedByCategory } from '../lib/blog';
 
 const posts = await getPosts();
-const [latest, ...recent] = posts.slice(0, 4);
+const recent = posts.slice(0, 3);
 const grouped = await getPostsGroupedByCategory();
+
+/** Sekcje kategorii na stronie głównej to zajawka — resztę pokazuje archiwum. */
+const POSTS_PER_CATEGORY = 6;
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description} type="website" rawTitle>
@@ -73,11 +76,9 @@ const grouped = await getPostsGroupedByCategory();
       Najnowsze wpisy
     </h2>
 
-    {latest && <div class="mt-8"><PostCard post={latest} featured /></div>}
-
     {
       recent.length > 0 && (
-        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {recent.map((post) => (
             <PostCard post={post} />
           ))}
@@ -119,7 +120,7 @@ const grouped = await getPostsGroupedByCategory();
           </div>
 
           <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {categoryPosts.map((post) => (
+            {categoryPosts.slice(0, POSTS_PER_CATEGORY).map((post) => (
               <PostCard post={post} showCategory={false} />
             ))}
           </div>

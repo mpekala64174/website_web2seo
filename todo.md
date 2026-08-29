@@ -1,4 +1,1 @@
-Edytuj styl wizualny strony:
-- usun zaokrąglone rogi, chce kwadratowe bloki
-- usuń gradienty, chce solidne wyraźne kolory (nie tylko niebieski, ale też czerwony, pomarańczowy etc w zalezności od kategorii)
-- brakuje zdjęcia autora 
+pierwszy artykuł w sekcji Najnowsze wpisy jest poprzeczny, nie podoba mi się, usuń ten element i zachowaj po prostu 3 kafelki. upewnij się, że dana sekcja na stronie głównej wyświetla po 6 wpisów (wiem że na razie jest ich mniej ale gdyby przybyło to ma być po 6)

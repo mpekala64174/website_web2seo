@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+import { AUTHOR, CATEGORIES, categoryColorClass } from '../../consts';
+import { getPosts, postsPlural } from '../../lib/blog';
+import authorPhoto from '../../assets/marcel-pekala.jpg';
+
+// Blog prowadzi jeden autor, więc archiwum autora to po prostu wszystkie wpisy.
+// Adres `/author/marcel-pekala/` zostaje 1:1 z WordPressa — żeby nie zgubić
+// linkowania zewnętrznego ani odwołań z danych strukturalnych.
+const posts = await getPosts();
+
+const breadcrumbs = [{ href: AUTHOR.profileUrl, label: AUTHOR.name }];
+
+const heading = `${AUTHOR.name} — ${AUTHOR.jobTitle}`;
+// Opis piszemy w całości, a nie z odmienianych kawałków — polska fleksja nie
+// znosi sklejania („z Rzeszów”), a to tekst, który trafia do wyników Google.
+const description =
+  'Marcel Pękala — specjalista SEO z Rzeszowa. Od 2021 roku pozycjonuje sklepy internetowe. Doświadczenie, specjalizacje i wszystkie wpisy autora na Web2SEO.';
+
+// Najświeższa data wpisu wyznacza `dateModified` profilu — bez niej strona
+// autora wyglądałaby dla Google jak nigdy nieaktualizowana. Liczy się też
+// aktualizacja starszego tekstu, stąd maksimum z obu dat.
+const lastTouched = posts.reduce<Date | undefined>((latest, post) => {
+  const { pubDate, updatedDate } = post.data;
+  const date = updatedDate && updatedDate > pubDate ? updatedDate : pubDate;
+  return !latest || date > latest ? date : latest;
+}, undefined);
+---
+
+<BaseLayout
+  title={AUTHOR.name}
+  description={description}
+  type="profile"
+  breadcrumbs={breadcrumbs}
+  modifiedAt={lastTouched?.toISOString()}
+>
+  <!-- Nagłówek na płaskim granacie — ten sam blok koloru co hero strony głównej. -->
+  <header class="bg-ink-950 text-white">
+    <div class="container-page py-4">
+      <Breadcrumbs items={breadcrumbs} onColor />
+    </div>
+
+    <div class="container-page grid gap-8 pt-6 pb-12 lg:grid-cols-[auto_1fr] lg:gap-12 lg:pb-14">
+      <Image
+        src={authorPhoto}
+        alt={`${AUTHOR.name} — ${AUTHOR.jobTitle}`}
+        width={320}
+        height={320}
+        loading="eager"
+        class="size-40 object-cover sm:size-48 lg:size-56"
+      />
+
+      <div>
+        <p class="text-sm font-bold tracking-widest text-brand-200 uppercase">Autor</p>
+        <h1
+          class="mt-3 text-4xl font-extrabold tracking-tight text-balance md:text-5xl lg:text-6xl lg:leading-[1.05]"
+        >
+          {heading}
+        </h1>
+        <p class="mt-4 text-lg text-ink-200">
+          {AUTHOR.jobTitle} z {AUTHOR.location} · {AUTHOR.employer.name}
+        </p>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-200 lg:text-xl">
+          {AUTHOR.tagline}
+        </p>
+
+        {/* `rel="me"` wiąże profil z kontami autora — to samo, co `sameAs`
+            w danych strukturalnych, tyle że w warstwie HTML-a. */}
+        <ul class="mt-8 flex flex-wrap gap-2">
+          {
+            AUTHOR.profiles.map((profile) => (
+              <li>
+                <a
+                  href={profile.href}
+                  rel="noopener me"
+                  class="inline-flex border-2 border-white/25 px-4 py-2 text-sm font-bold text-white
+                         transition-colors hover:border-white hover:bg-white hover:text-ink-950"
+                >
+                  {profile.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    {/* Liczby z profilu zawodowego. Siatka rozdzielona samą szczeliną — ten sam
+        zabieg co pasek kategorii na stronie głównej. */}
+    <div class="container-page pb-14 lg:pb-16">
+      <ul class="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          AUTHOR.stats.map((stat) => (
+            <li class="bg-ink-950 p-5">
+              <p class="text-3xl font-extrabold tracking-tight text-accent-500">{stat.value}</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-400">{stat.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </header>
+
+  <!-- Biogram, przebieg pracy i certyfikaty -->
+  <section
+    class="container-page grid gap-12 py-14 lg:grid-cols-3 lg:py-20"
+    aria-labelledby="o-mnie"
+  >
+    <div class="lg:col-span-2">
+      <span class="block h-2 w-16 bg-brand-600" aria-hidden="true"></span>
+      <h2 id="o-mnie" class="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 lg:text-3xl">
+        O mnie
+      </h2>
+      <div class="prose mt-6 max-w-2xl">
+        {AUTHOR.bio.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-bold tracking-wide text-ink-600 uppercase">Doświadczenie</h2>
+      <ol class="mt-5 space-y-6">
+        {
+          AUTHOR.experience.map((job) => (
+            <li class="border-s-4 border-brand-600 ps-5">
+              <p class="text-xs font-bold tracking-wide text-ink-600 uppercase">{job.period}</p>
+              <p class="mt-1.5 font-bold text-ink-950">{job.role}</p>
+              <p class="text-sm font-semibold text-brand-700">{job.company}</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-600">{job.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <h2 class="mt-10 text-sm font-bold tracking-wide text-ink-600 uppercase">Certyfikaty</h2>
+      <ul class="mt-5 space-y-3">
+        {
+          AUTHOR.certificates.map((certificate) => (
+            <li class="flex gap-3 text-sm leading-relaxed text-ink-700">
+              <span class="mt-1.5 size-2.5 shrink-0 bg-accent-500" aria-hidden="true" />
+              <span>
+                {certificate.name}
+                {certificate.issuer && <span class="text-ink-600"> — {certificate.issuer}</span>}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Specjalizacje -->
+  <section class="border-t border-ink-200 bg-ink-50 py-14 lg:py-16" aria-labelledby="specjalizacje">
+    <div class="container-page">
+      <span class="block h-2 w-16 bg-brand-600" aria-hidden="true"></span>
+      <h2
+        id="specjalizacje"
+        class="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 lg:text-3xl"
+      >
+        Czym się zajmuję
+      </h2>
+
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          AUTHOR.expertise.map((area) => (
+            <li class="border border-ink-200 bg-white p-6">
+              <h3 class="text-lg font-bold tracking-tight text-ink-950">{area.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-ink-600">{area.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Archiwum autora -->
+  <section class="container-page py-14 lg:py-20" aria-labelledby="wpisy">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <span class="block h-2 w-16 bg-brand-600" aria-hidden="true"></span>
+        <h2 id="wpisy" class="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 lg:text-3xl">
+          Wpisy autora
+        </h2>
+        <p class="mt-2 text-ink-600">Wszystko, co opublikowałem na Web2SEO — od najnowszego.</p>
+      </div>
+      <p class="inline-flex shrink-0 bg-ink-950 px-3 py-1.5 text-sm font-bold text-white">
+        {posts.length}
+        {postsPlural(posts.length)}
+      </p>
+    </div>
+
+    {/* Skrót do kategorii — z archiwum autora najkrótsza droga do węższego tematu. */}
+    <ul class="mt-8 flex flex-wrap gap-2">
+      {
+        CATEGORIES.map((category) => (
+          <li class={categoryColorClass(category.slug)}>
+            <a
+              href={`/${category.slug}/`}
+              class="inline-flex items-center gap-2 border border-ink-200 bg-white px-3 py-2 text-sm
+                     font-semibold text-ink-700 transition-colors hover:border-(--cat) hover:text-(--cat)"
+            >
+              <span class="size-2.5 shrink-0 bg-(--cat)" aria-hidden="true" />
+              {category.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      posts.length > 0 && (
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

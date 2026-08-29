@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PostCard from '../../components/PostCard.astro';
 import { CATEGORIES, categoryColorClass } from '../../consts';
-import { getPostsByCategory } from '../../lib/blog';
+import { getPostsByCategory, postsPlural } from '../../lib/blog';
 
 export const getStaticPaths = (() =>
   CATEGORIES.map((category) => ({
@@ -17,13 +17,7 @@ const posts = await getPostsByCategory(category.slug);
 
 const breadcrumbs = [{ href: `/${category.slug}/`, label: category.name }];
 
-// Polska odmiana rzeczownika po liczebniku: 1 wpis, 2–4 wpisy, 5+ wpisów.
-// Powyżej 20 decyduje cyfra jedności, stąd modulo (22 wpisy, ale 12 wpisów).
 const n = posts.length;
-const units = n % 10;
-const teens = n % 100;
-const plural =
-  n === 1 ? 'wpis' : units >= 2 && units <= 4 && !(teens >= 12 && teens <= 14) ? 'wpisy' : 'wpisów';
 ---
 
 <BaseLayout
@@ -50,7 +44,7 @@ const plural =
         <p class="mt-6 max-w-2xl text-lg leading-relaxed opacity-90 lg:text-xl">{category.intro}</p>
         <p class="mt-8 inline-flex bg-white px-3 py-1.5 text-sm font-bold text-(--cat)">
           {n}
-          {plural}
+          {postsPlural(n)}
         </p>
       </div>
     </header>

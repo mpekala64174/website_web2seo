@@ -36,6 +36,17 @@ export async function getRelatedPosts(current: Post, limit = 3): Promise<Post[]>
   return [...sameCategory, ...rest].slice(0, limit);
 }
 
+/**
+ * Polska odmiana rzeczownika po liczebniku: 1 wpis, 2–4 wpisy, 5+ wpisów.
+ * Powyżej 20 decyduje cyfra jedności, stąd modulo (22 wpisy, ale 12 wpisów).
+ */
+export function postsPlural(count: number): string {
+  if (count === 1) return 'wpis';
+  const units = count % 10;
+  const teens = count % 100;
+  return units >= 2 && units <= 4 && !(teens >= 12 && teens <= 14) ? 'wpisy' : 'wpisów';
+}
+
 export const postUrl = (post: Post) => `/${post.data.category}/${post.id}/`;
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {

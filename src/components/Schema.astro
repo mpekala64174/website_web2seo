@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { AUTHOR, SITE } from '../consts';
+import { AUTHOR, AUTHOR_SAME_AS, SITE } from '../consts';
 import authorPhoto from '../assets/marcel-pekala.jpg';
 
 interface Crumb {
@@ -9,7 +9,7 @@ interface Crumb {
 }
 
 interface Props {
-  type: 'website' | 'article' | 'page';
+  type: 'website' | 'article' | 'page' | 'profile';
   title: string;
   description: string;
   canonical: string;
@@ -39,14 +39,20 @@ const organization = {
   url: `${SITE.url}/`,
 };
 
+// Encja autora wskazuje na stronę autorską w tym serwisie (`url`), a prywatna
+// witryna i profile społecznościowe zostają w `sameAs` — dzięki temu Google ma
+// jeden adres kanoniczny encji i komplet potwierdzeń tożsamości.
 const person = {
   '@type': 'Person',
   '@id': `${SITE.url}/#author`,
   name: AUTHOR.name,
   jobTitle: AUTHOR.jobTitle,
-  url: AUTHOR.url,
+  description: AUTHOR.short,
+  url: abs(AUTHOR.profileUrl),
   image: personImage,
-  sameAs: [...AUTHOR.sameAs],
+  worksFor: { '@type': 'Organization', name: AUTHOR.employer.name },
+  knowsAbout: AUTHOR.expertise.map((area) => area.name),
+  sameAs: AUTHOR_SAME_AS,
 };
 
 const website = {
@@ -78,6 +84,21 @@ if (type === 'article') {
     author: { '@id': person['@id'] },
     publisher: { '@id': organization['@id'] },
     isPartOf: { '@id': website['@id'] },
+  });
+} else if (type === 'profile') {
+  // ProfilePage + mainEntity to układ, którego Google oczekuje na stronie
+  // autora — encja Person przestaje być dodatkiem do strony, a staje się
+  // jej tematem.
+  graph.push({
+    '@type': 'ProfilePage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: SITE.lang,
+    isPartOf: { '@id': website['@id'] },
+    mainEntity: { '@id': person['@id'] },
+    ...(modifiedAt ? { dateModified: modifiedAt } : {}),
   });
 } else {
   graph.push({

@@ -24,13 +24,23 @@ import authorPhoto from '../assets/marcel-pekala.jpg';
   <div>
     <p class="text-xs font-bold tracking-wide text-ink-600 uppercase">Autor</p>
     <p class="mt-1 text-lg font-bold text-ink-950">
-      <a href={AUTHOR.url} rel="noopener author" class="transition-colors hover:text-(--cat)">
+      <a href={AUTHOR.profileUrl} rel="author" class="transition-colors hover:text-(--cat)">
         {AUTHOR.name}
       </a>
     </p>
     <p class="mt-1.5 text-sm leading-relaxed text-ink-600">
       {AUTHOR.jobTitle}. Pisze o pozycjonowaniu z perspektywy codziennej pracy nad widocznością
       stron — bez teorii oderwanej od wyników.
+    </p>
+    <p class="mt-3">
+      <a
+        href={AUTHOR.profileUrl}
+        rel="author"
+        class="text-sm font-bold text-(--cat) underline decoration-2 underline-offset-4
+               transition-colors hover:text-(--cat-dark)"
+      >
+        Wszystkie wpisy i sylwetka autora
+      </a>
     </p>
   </div>
 </aside>

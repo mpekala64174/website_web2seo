@@ -10,16 +10,104 @@ export const SITE = {
   locale: 'pl_PL',
 } as const;
 
+/**
+ * Dane autora. Źródłem merytorycznym jest profil marcelpekala.pl — stamtąd
+ * pochodzą biogram, przebieg pracy, certyfikaty i profile społecznościowe.
+ * Wszystko, co widać na `/author/marcel-pekala/`, oraz encja `Person`
+ * w danych strukturalnych bierze się z tego jednego obiektu.
+ */
 export const AUTHOR = {
   name: 'Marcel Pękala',
   jobTitle: 'Specjalista SEO',
+  /** Strona autorska na tym serwisie — kanoniczny adres encji Person. */
+  profileUrl: '/author/marcel-pekala/',
+  /** Prywatna witryna autora — profil zawodowy poza blogiem. */
   url: 'https://marcelpekala.pl/',
   email: 'seo@feb.net.pl',
-  sameAs: [
-    'https://marcelpekala.pl/',
-    'https://www.linkedin.com/in/marcel-pekala-seo-specialist/',
+  location: 'Rzeszów',
+  tagline:
+    'Pomagam sklepom internetowym rosnąć w Google, poprawiam UX i zamieniam kliknięcia w sprzedaż.',
+  /** Krótki podpis pod wpisami — jedno zdanie, bez rozwijania biogramu. */
+  short:
+    'Specjalista SEO z Rzeszowa. Od 2021 roku pozycjonuje sklepy internetowe i pisze o pozycjonowaniu z perspektywy codziennej pracy nad widocznością stron.',
+  bio: [
+    'Od 2021 roku pracuję z firmami e-commerce, łącząc SEO z analizą zachowań użytkowników. Zaczynałem od prowadzenia portali tematycznych i to tam przekonałem się, jak mocno architektura treści decyduje o widoczności w wyszukiwarce.',
+    'Pracuję według jednej zasady: ruch bez sprzedaży to koszt. Zanim zaproponuję zmiany, sprawdzam intencję wyszukiwania i to, co dzieje się z użytkownikiem po wejściu na stronę — dlatego SEO łączę z UX i optymalizacją konwersji, a decyzje opieram na danych, nie na przeczuciu.',
+    'Na Web2SEO opisuję to, co sprawdziłem w praktyce: copywriting, link building, narzędzia, techniczne SEO i strategię. Bez teorii oderwanej od wyników.',
+  ],
+  employer: {
+    name: 'Fabryka e-biznesu',
+    role: 'Specjalista SEO',
+  },
+  /** Liczby z profilu zawodowego — na stronie autora budują kontekst doświadczenia. */
+  stats: [
+    { value: '5+', label: 'lat w marketingu internetowym' },
+    { value: '60+', label: 'zoptymalizowanych sklepów' },
+    { value: '200+', label: 'firm rocznie korzysta z rekomendacji' },
+    { value: '1000+', label: 'fraz w TOP 10 w jednym projekcie' },
+  ],
+  /** Obszary kompetencji; trafiają też do `knowsAbout` w danych strukturalnych. */
+  expertise: [
+    {
+      name: 'Techniczne SEO',
+      description: 'Indeksacja, Core Web Vitals i dane strukturalne — fundament, bez którego treść nie zadziała.',
+    },
+    {
+      name: 'SEO dla e-commerce',
+      description: 'Katalogi z tysiącami SKU: kategorie, filtry, paginacja i kanibalizacja fraz.',
+    },
+    {
+      name: 'Content i semantyka',
+      description: 'Topical authority, encje i embeddingi — budowanie tematycznej autorytatywności serwisu.',
+    },
+    {
+      name: 'UX i CRO',
+      description: 'Analiza barier konwersji i testy A/B, żeby ruch z wyszukiwarki zamieniał się w sprzedaż.',
+    },
+    {
+      name: 'Analityka',
+      description: 'GA4, Google Search Console, Ahrefs i Senuto — dane zamiast domysłów.',
+    },
+    {
+      name: 'Automatyzacja',
+      description: 'Python, własne skrypty i agenci AI do powtarzalnej części pracy nad widocznością.',
+    },
+  ],
+  experience: [
+    {
+      period: '2023 – obecnie',
+      role: 'Specjalista SEO',
+      company: 'Fabryka e-biznesu',
+      description:
+        'Pozycjonowanie sklepów internetowych i wsparcie sprzedaży online dla firm z różnych branż.',
+    },
+    {
+      period: '2021 – 2023',
+      role: 'Młodszy specjalista SEO',
+      company: 'KAMLEGIT',
+      description:
+        'Prowadzenie portali tematycznych — praktyczna nauka wpływu architektury treści na widoczność.',
+    },
+  ],
+  certificates: [
+    { name: 'Google Business Profile Specialist', issuer: 'Localo' },
+    { name: 'Local SEO Fundamentals Specialist', issuer: 'Localo' },
+    { name: 'On-Page Local SEO Specialist', issuer: 'Localo' },
+    /* Wystawca nie jest podany na profilu autora — zostaje sama nazwa. */
+    { name: 'Certyfikat Umiejętności Jutra AI', issuer: '' },
+  ],
+  /** Profile publiczne — kolejność ta sama na stronie autora i w `sameAs`. */
+  profiles: [
+    { label: 'marcelpekala.pl', href: 'https://marcelpekala.pl/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/marcel-pekala-seo-specialist/' },
+    { label: 'Facebook', href: 'https://www.facebook.com/PekalaMarcel' },
+    { label: 'Pinterest', href: 'https://pl.pinterest.com/pekalamarcel/' },
+    { label: 'Reddit', href: 'https://www.reddit.com/user/marcel-pekala-seo/' },
   ],
 } as const;
+
+/** `sameAs` dla encji Person — te same profile co na stronie autora. */
+export const AUTHOR_SAME_AS = AUTHOR.profiles.map((p) => p.href);
 
 /**
  * Kategorie odwzorowują taksonomię z WordPressa — slug jest częścią adresu

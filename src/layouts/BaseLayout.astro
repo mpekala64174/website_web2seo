@@ -14,7 +14,7 @@ interface Props {
   title: string;
   description: string;
   /** Typ danych strukturalnych i karty Open Graph. */
-  type?: 'website' | 'article' | 'page';
+  type?: 'website' | 'article' | 'page' | 'profile';
   /** Bezwzględny URL obrazka do Open Graph. */
   image?: string;
   imageAlt?: string;
@@ -47,7 +47,9 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const withSuffix = `${title} – ${SITE.name}`;
 const pageTitle = rawTitle || withSuffix.length > 60 ? title : withSuffix;
 
-const ogType = type === 'article' ? 'article' : 'website';
+// Open Graph zna tylko część naszych typów: 'page' mapujemy na 'website',
+// a 'profile' ma własny typ z polami imienia i nazwiska.
+const ogType = type === 'article' || type === 'profile' ? type : 'website';
 
 // Strony bez własnej okładki (główna, kategorie, 404) dostają wspólną grafikę,
 // żeby udostępnienie linku nigdy nie wyglądało na pustą kartę.

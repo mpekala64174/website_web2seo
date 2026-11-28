@@ -233,6 +233,6 @@ się składać w czasie działania, stąd zmienna zamiast utilitki.
   samym gradiencie turkus→fiolet, niezależnie od tematu wpisu. Zastąpiliśmy je
   płaskimi w kolorach kategorii. Oryginały zostają w historii gita (pierwszy
   commit) i na starym serwerze w `/wp-content/uploads/`.
-- **Zdjęcie autora** pochodzi z repozytorium `website_marcelpekala.pl`
-  (`marcel-pekala-hero.jpg`), przycięte do kwadratu 640×640. Trafia do boksu
-  autora, stopki i encji `Person` w danych strukturalnych.
+- **Zdjęcie autora** to `src/assets/marcel-pekala.jpg` (kwadrat 560×560, podmienione
+  w listopadzie 2026). Trafia do boksu autora, stopki, strony autora i encji `Person`
+  w danych strukturalnych – podmiana tego jednego pliku zmienia je wszędzie.

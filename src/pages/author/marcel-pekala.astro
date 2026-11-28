@@ -61,7 +61,7 @@ const lastTouched = posts.reduce<Date | undefined>((latest, post) => {
           {heading}
         </h1>
         <p class="mt-4 text-lg text-ink-200">
-          {AUTHOR.jobTitle} z {AUTHOR.location} · {AUTHOR.employer.name}
+          {AUTHOR.jobTitle} {AUTHOR.location} · {AUTHOR.employer.name}
         </p>
         <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-200 lg:text-xl">
           {AUTHOR.tagline}
